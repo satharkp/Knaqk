@@ -1,4 +1,4 @@
-import { motion, useScroll, useSpring } from 'framer-motion';
+import { motion as Motion, useScroll, useSpring } from 'framer-motion';
 
 const ScrollProgress = () => {
   const { scrollYProgress } = useScroll();
@@ -9,7 +9,7 @@ const ScrollProgress = () => {
   });
 
   return (
-    <motion.div
+    <Motion.div
       className="fixed top-0 left-0 right-0 h-[3px] bg-[var(--color-brand-orange)] origin-left z-[100]"
       style={{ scaleX }}
     />

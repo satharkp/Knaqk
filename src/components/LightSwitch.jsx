@@ -1,61 +1,78 @@
-import { motion, useAnimation } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { useRef } from 'react';
+import { animate, motion as Motion, useMotionValue, useSpring, useReducedMotion } from 'framer-motion';
 
-const LightSwitch = ({ toggleTheme, theme, className }) => {
-  const controls = useAnimation();
-  const [isPulling, setIsPulling] = useState(false);
+const TUG_PX = 5;
 
-  const handleDragEnd = (event, info) => {
-    setIsPulling(false);
-    if (info.offset.y > 60) {
-      // Trigger the "click" sound/vibration feel
-      toggleTheme();
-      // Snap back animation
-      controls.start({ y: 0, transition: { type: "spring", stiffness: 220, damping: 22 } });
-    } else {
-      controls.start({ y: 0, transition: { type: "spring", stiffness: 220, damping: 22 } });
+export default function LightSwitch({ toggleTheme, theme }) {
+  const gesture = useRef(null);
+  const hint = theme === 'dark' ? 'Turn on' : 'Turn off';
+  const distance = useMotionValue(0);
+  const spring = useSpring(distance, { stiffness: 440, damping: 21 });
+  const reduced = useReducedMotion();
+
+  function start(event) {
+    if (!event.isPrimary || event.button !== 0) return;
+    distance.stop();
+    gesture.current = { id: event.pointerId, start: event.clientY, switched: false };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function move(event) {
+    const pull = gesture.current;
+    if (pull?.id !== event.pointerId) return;
+    const dy = Math.max(0, event.clientY - pull.start);
+    distance.set(Math.min(22, dy));
+    // Latch on the first short tug, even if the ring comes back up before release.
+    if (!pull.switched && dy >= TUG_PX) {
+      pull.switched = true;
+      toggleTheme(event);
     }
-  };
+  }
+
+  function release(event) {
+    if (gesture.current?.id !== event.pointerId) return;
+    gesture.current = null;
+    distance.set(0);
+  }
+
+  function tap(event) {
+    if (!reduced) animate(distance, [0, 9, 0], { duration: 0.2, ease: 'easeOut' });
+    toggleTheme(event);
+  }
+
+  function finish(event) {
+    const pull = gesture.current;
+    if (pull?.id !== event.pointerId) return;
+    release(event);
+    if (!pull.switched) tap(event);
+  }
+
+  function activate(event) {
+    // Pointer gestures are handled above. Native keyboard and assistive clicks have no click count.
+    if (event.detail === 0) tap(event);
+  }
 
   return (
-    <div className={`z-[60] flex flex-col items-center pointer-events-none ${className}`}>
-      {/* The Stick/Base at the top */}
-      <div className="w-1 h-3 bg-[var(--color-text-secondary)] rounded-b-full opacity-40" />
-
-
-      {/* The Wire & Handle */}
-      <motion.div
-        drag="y"
-        dragConstraints={{ top: 0, bottom: 100 }}
-        dragElastic={0.1}
-        animate={controls}
-        onDragStart={() => setIsPulling(true)}
-        onDragEnd={handleDragEnd}
-        className="flex flex-col items-center cursor-grab active:cursor-grabbing pointer-events-auto"
-      >
-        {/* Wire */}
-        <div className="w-[1px] h-32 md:h-44 bg-gradient-to-b from-[var(--color-text-secondary)] to-[var(--color-brand-orange)] opacity-60" />
-
-        {/* Handle Body */}
-        <div
-          className={`w-3.5 h-10 rounded-full border border-[var(--color-brand-orange)] transition-all duration-300 flex items-center justify-center
-          ${isPulling ? 'bg-[var(--color-brand-orange)] scale-105 shadow-[0_0_16px_var(--color-brand-orange)]' : 'bg-transparent'}`}
-        >
-          <div className={`w-1 h-4 rounded-full transition-colors duration-300
-            ${isPulling ? 'bg-black' : 'bg-[var(--color-brand-orange)]'}`}
-          />
+    <div className="pull-cord">
+      <span className="cord-hint" aria-hidden="true">{hint}</span>
+      <div className="cord-section">
+        <div className="cord-section">
+          <Motion.div className="cord-section" style={{ '--extension': reduced ? distance : spring }}>
+            <button
+              type="button"
+              aria-label={hint + ' the light'}
+              onPointerDown={start}
+              onPointerMove={move}
+              onPointerUp={finish}
+              onLostPointerCapture={release}
+              onPointerCancel={release}
+              onClick={activate}
+            >
+              <span className="pull-ring" aria-hidden="true" />
+            </button>
+          </Motion.div>
         </div>
-
-        {/* Status indicator (optional subtle glow below) */}
-        <div
-          className={`mt-2 w-1 h-1 rounded-full transition-all duration-700
-          ${theme === 'light'
-              ? 'bg-[var(--color-brand-orange)] shadow-[0_0_6px_var(--color-brand-orange)] opacity-80'
-              : 'bg-transparent'}`}
-        />
-      </motion.div>
+      </div>
     </div>
   );
-};
-
-export default LightSwitch;
+}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion as Motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 
 const faqs = [
@@ -25,38 +25,39 @@ const faqs = [
   }
 ];
 
-const FAQItem = ({ faq, index }) => {
+const FAQItem = ({ faq }) => {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
     <div className="border-b border-[var(--color-border-primary)] last:border-0 overflow-hidden">
       <button
-        onClick={() => setIsOpen(!isOpen)}
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen(open => !open)}
         className="w-full py-6 flex items-center justify-between text-left group gap-4"
       >
-        <span className="text-xl md:text-2xl font-brand font-bold text-[var(--color-text-primary)] group-hover:text-[var(--color-brand-orange)] transition-colors">
+        <span className="text-lg sm:text-xl md:text-2xl font-brand font-bold text-[var(--color-text-primary)] group-hover:text-[var(--control-ink,var(--color-brand-orange))] transition-colors">
           {faq.question}
         </span>
-        <motion.div
+        <Motion.div
           animate={{ rotate: isOpen ? 180 : 0 }}
-          className="text-[var(--color-brand-orange)] shrink-0"
+          className="text-[var(--control-ink,var(--color-brand-orange))] shrink-0"
         >
           <ChevronDown size={28} />
-        </motion.div>
+        </Motion.div>
       </button>
 
       <AnimatePresence>
         {isOpen && (
-          <motion.div
+          <Motion.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.3, ease: "easeOut" }}
           >
-            <div className="pb-8 pr-12 text-lg text-[var(--color-text-secondary)] font-inter leading-relaxed">
+            <div className="pb-8 sm:pr-12 text-base sm:text-lg text-[var(--color-text-secondary)] font-inter leading-relaxed">
               {faq.answer}
             </div>
-          </motion.div>
+          </Motion.div>
         )}
       </AnimatePresence>
     </div>
@@ -65,9 +66,9 @@ const FAQItem = ({ faq, index }) => {
 
 const FAQ = () => {
   return (
-    <section id="faq" className="py-24 px-6 bg-[var(--color-bg-primary)] border-t border-[var(--color-border-primary)]">
+    <section id="faq" className="py-14 md:py-24 px-6 bg-[var(--color-bg-primary)] border-t border-[var(--color-border-primary)]">
       <div className="container mx-auto max-w-4xl">
-        <motion.div
+        <Motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -77,11 +78,11 @@ const FAQ = () => {
           <p className="text-[var(--color-text-secondary)] text-xl font-inter max-w-2xl mx-auto">
             Everything you need to know about working with us. If you have any other questions, feel free to reach out.
           </p>
-        </motion.div>
+        </Motion.div>
 
-        <div className="bg-[var(--color-bg-secondary)] rounded-3xl p-8 md:p-12 border border-[var(--color-border-primary)] shadow-2xl">
-          {faqs.map((faq, index) => (
-            <FAQItem key={index} faq={faq} index={index} />
+        <div className="bg-[var(--color-bg-secondary)] rounded-3xl p-4 sm:p-8 md:p-12 border border-[var(--color-border-primary)] shadow-2xl">
+          {faqs.map((faq) => (
+            <FAQItem key={faq.question} faq={faq} />
           ))}
         </div>
       </div>

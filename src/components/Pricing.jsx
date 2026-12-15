@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion as Motion } from 'framer-motion';
 import { Check } from 'lucide-react';
 
 const Pricing = ({ plans }) => {
@@ -13,14 +13,14 @@ const Pricing = ({ plans }) => {
 
       <div className="grid md:grid-cols-3 gap-8">
         {plans.map((plan, index) => (
-          <motion.div
+          <Motion.div
             key={index}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: index * 0.1 }}
             viewport={{ once: true }}
             className={`p-8 rounded-3xl border ${plan.popular
-                ? 'bg-[var(--color-bg-secondary)] border-[var(--color-brand-orange)] shadow-[0_0_30px_rgba(255,159,28,0.1)]'
+                ? 'bg-[var(--color-bg-secondary)] border-[var(--color-brand-orange)] shadow-[0_0_30px_rgba(255,149,53,0.1)]'
                 : 'bg-[var(--color-bg-secondary)] border-[var(--color-border-primary)]'
               } relative overflow-hidden group`}
           >
@@ -32,7 +32,7 @@ const Pricing = ({ plans }) => {
 
             <h3 className="text-2xl font-brand font-bold text-[var(--color-text-primary)] mb-2">{plan.name}</h3>
             <div className="flex items-baseline gap-1 mb-6">
-              <span className="text-4xl font-brand font-bold text-[var(--color-brand-orange)]">{plan.price}</span>
+              <span className="text-4xl font-brand font-bold text-[var(--color-accent-ink)]">{plan.price}</span>
               <span className="text-[var(--color-text-secondary)] font-inter">{plan.period}</span>
             </div>
 
@@ -43,7 +43,7 @@ const Pricing = ({ plans }) => {
             <ul className="space-y-4 mb-10">
               {plan.features.map((feature, fIndex) => (
                 <li key={fIndex} className="flex gap-3 text-[var(--color-text-secondary)] font-inter">
-                  <Check size={20} className="text-[var(--color-brand-orange)] shrink-0" />
+                  <Check size={20} className="text-[var(--color-accent-ink)] shrink-0" />
                   <span>{feature}</span>
                 </li>
               ))}
@@ -55,7 +55,7 @@ const Pricing = ({ plans }) => {
               }`}>
               Choose Plan
             </button>
-          </motion.div>
+          </Motion.div>
         ))}
       </div>
     </section>

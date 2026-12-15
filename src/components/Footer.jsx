@@ -1,12 +1,13 @@
+import BrandLogo from './BrandLogo';
 import { Mail, MapPin, Phone, Instagram, Linkedin, Twitter } from 'lucide-react';
 
 const Footer = () => {
   return (
-    <footer className="bg-[var(--color-bg-primary)] py-20 border-t border-[var(--color-border-primary)] text-[var(--color-text-primary)] transition-colors duration-500">
-      <div className="container mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-12">
+    <footer className="bg-[var(--color-bg-primary)] py-12 border-t border-[var(--color-border-primary)] text-[var(--color-text-primary)] transition-colors duration-500">
+      <div className="container mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
         {/* Brand Column */}
-        <div>
-          <h2 className="text-4xl font-brand font-bold mb-6">KNAQK</h2>
+        <div className="sm:col-span-2 md:col-span-1">
+          <BrandLogo caption />
           <p className="text-[var(--color-text-secondary)] max-w-xs font-inter leading-relaxed">
             Illuminating brands with creative strategies and cutting-edge technology. We solve problems others can't see.
           </p>
@@ -14,26 +15,26 @@ const Footer = () => {
 
         {/* Contact Info */}
         <div>
-          <h3 className="text-xl font-brand font-bold mb-6 text-[var(--color-brand-orange)]">Contact</h3>
+          <h3 className="text-xl font-brand font-bold mb-6 text-[var(--control-ink,var(--color-brand-orange))]">Contact</h3>
           <ul className="space-y-4 text-[var(--color-text-secondary)] font-inter">
             <li className="flex items-center gap-3">
-              <MapPin size={20} className="text-[var(--color-brand-orange)]" />
+              <MapPin size={20} className="text-[var(--control-ink,var(--color-brand-orange))]" />
               <span>Kerala, India</span>
             </li>
             <li className="flex items-center gap-3">
-              <Phone size={20} className="text-[var(--color-brand-orange)]" />
+              <Phone size={20} className="text-[var(--control-ink,var(--color-brand-orange))]" />
               <span>+91 8590357616</span>
             </li>
             <li className="flex items-center gap-3">
-              <Mail size={20} className="text-[var(--color-brand-orange)]" />
-              <a href="mailto:knaqk.co@gmail.com" className="hover:text-[var(--color-text-primary)] transition-colors">knaqk.co@gmail.com</a>
+              <Mail size={20} className="text-[var(--control-ink,var(--color-brand-orange))]" />
+              <a href="mailto:knaqk.co@gmail.com" className="wrap-anywhere hover:text-[var(--color-text-primary)] transition-colors">knaqk.co@gmail.com</a>
             </li>
           </ul>
         </div>
 
         {/* Social / Newsletter */}
         <div>
-          <h3 className="text-xl font-brand font-bold mb-6 text-[var(--color-brand-orange)]">Follow Us</h3>
+          <h3 className="text-xl font-brand font-bold mb-6 text-[var(--control-ink,var(--color-brand-orange))]">Follow Us</h3>
           <div className="flex gap-4 mb-8">
             <a
               href="https://www.instagram.com/_knaqk_/"

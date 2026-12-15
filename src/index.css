@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-orange: #FF9F1C;
+  --color-brand-orange: #ff9535;
   --color-brand-dark: #050505;
   --color-brand-light: #F5F5F5;
 
@@ -14,7 +14,7 @@
   --font-brand: "MuseoModerno", sans-serif;
   --font-inter: "Inter", sans-serif;
 
-  --breakpoint-xs: 480px;
+  --breakpoint-xs: 30rem;
 
   @keyframes flicker {
 
@@ -46,10 +46,10 @@
 }
 
 .light {
-  --color-bg-primary: #F5F5F5;
-  --color-bg-secondary: #FFFFFF;
-  --color-text-primary: #050505;
-  --color-text-secondary: #525252;
+  --color-bg-primary: #fff0df;
+  --color-bg-secondary: #ffe4cc;
+  --color-text-primary: #232323;
+  --color-text-secondary: #484848;
   --color-border-primary: rgba(0, 0, 0, 0.1);
 }
 
@@ -58,7 +58,7 @@
 }
 
 @utility glow-box {
-  box-shadow: 0 0 15px rgba(255, 159, 28, 0.3);
+  box-shadow: 0 0 15px rgba(255, 149, 53, 0.3);
 }
 
 @layer base {
@@ -67,7 +67,7 @@
   }
 
   html {
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
     position: relative;
     scroll-padding-top: 6rem;
   }
@@ -79,5 +79,191 @@
     transition: background-color 0.5s ease-in-out, color 0.5s ease-in-out;
     position: relative;
     min-height: 100vh;
+  }
+}
+:root {
+  --color-accent-ink: var(--color-brand-orange);
+  --field-bg: #191919;
+  --field-border: #707070;
+  --placeholder: #a6a6a6;
+  --panel-shadow: 0 12px 50px #0005;
+  --bulb-stroke: var(--color-brand-orange);
+  --filament: white;
+  --wave-stroke: var(--color-brand-orange);
+  --tide-color: 255,228,204;
+}
+:root.light {
+  --color-border-primary: #22222236;
+  --field-bg: #fff5ec;
+  --field-border: #797979;
+  --placeholder: #585858;
+  --panel-shadow: 0 16px 54px #2828281c;
+  --filament: #252525;
+  --control-ink: #242424;
+  --tide-color: 42,42,42;
+}
+.bulb-glass { filter:drop-shadow(0 0 20px #ff953555) }
+.light .bulb-glass { filter:drop-shadow(0 4px 12px #ff953544) }
+.theme-switch {
+  flex:none;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  width:44px;
+  height:44px;
+  margin-left:20px;
+  cursor:pointer;
+  color:var(--color-brand-orange);
+  background:#1c1c1c;
+  border:1px solid var(--color-border-primary);
+}
+.theme-switch:hover { border-color:var(--color-brand-orange) }
+.theme-switch:active { transform:scale(.95) }
+@media(width < 48rem) {
+  .theme-switch { margin-left:auto; margin-right:16px }
+}
+/* The Q stem is 70.1% across the framed mark. */
+.brand-logo, .brand-logo svg { display:block; width:100% }
+.nav-brand { position:relative; width:clamp(106px, 11vw, 138px); flex:none }
+footer .brand-logo { width:min(100%, 195px); margin-bottom:16px }
+.cord-anchor {
+  position:absolute;
+  top:calc(100% - 1px);
+  left:70.1%;
+  width:0;
+}
+.pull-cord {
+  --segment:clamp(26px, 5.3vh, 52px);
+  width:0;
+  pointer-events:none;
+}
+/* Each bend follows the one above it, keeping the ring attached. */
+.cord-section {
+  --extension:0;
+  --span:calc(var(--segment) + var(--extension) * 1px);
+  position:relative;
+  width:0;
+  padding-top:var(--span);
+  transform-origin:top center;
+}
+.cord-section::before {
+  content:"";
+  position:absolute;
+  left:-.75px;
+  top:0;
+  width:1.5px;
+  height:calc(var(--span) + 1px);
+  background:var(--color-text-primary);
+  opacity:.62;
+}
+.pull-cord button {
+  position:absolute;
+  top:calc(var(--span) - 15px);
+  left:-32px;
+  display:grid;
+  place-items:center;
+  width:64px;
+  height:64px;
+  border-radius:50%;
+  cursor:grab;
+  touch-action:none;
+  pointer-events:auto;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.pull-ring {
+  position:relative;
+  width:26px;
+  height:26px;
+  border:4px solid var(--color-brand-orange);
+  border-radius:50%;
+  pointer-events:none;
+}
+.pull-ring::before {
+  content:"";
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  top:-9px;
+  width:5px;
+  height:6px;
+  border-radius:2px 2px 0 0;
+  background:var(--color-brand-orange);
+}
+.pull-cord button:is(:hover,:focus-visible) .pull-ring {
+  box-shadow:0 0 12px #ff95354d;
+}
+.pull-cord button:active { cursor:grabbing }
+@media(max-width:480px) {
+  .pull-cord { --segment:clamp(22px,4.3vh,36px) }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .cord-section { animation:cord-wind 9s ease-in-out infinite; --bend:5deg }
+  .cord-section .cord-section { animation-delay:-8.82s; --bend:3deg }
+  .cord-section .cord-section .cord-section { animation-delay:-8.64s; --bend:2deg }
+  .pull-cord:has(button:is(:hover,:focus-visible,:active)) .cord-section { animation-play-state:paused }
+  @keyframes cord-wind {
+    0%,100% { transform:rotate(0deg) }
+    16% { transform:rotate(calc(-1 * var(--bend))) }
+    35% { transform:rotate(calc(.72 * var(--bend))) }
+    51% { transform:rotate(calc(-.43 * var(--bend))) }
+    72% { transform:rotate(var(--bend)) }
+    90% { transform:rotate(calc(-.28 * var(--bend))) }
+  }
+}
+:focus-visible { outline:2px solid var(--control-ink, var(--color-brand-orange)); outline-offset:4px }
+@media(prefers-reduced-motion:no-preference) {
+  ::view-transition-old(root) { animation:none }
+  ::view-transition-new(root) { animation:illuminate .5s cubic-bezier(.25,.7,.3,1) both }
+  ::view-transition-image-pair(root) { isolation:isolate }
+  ::view-transition-old(root),::view-transition-new(root) { mix-blend-mode: normal }
+  @keyframes illuminate {
+    from { clip-path:circle(0 at var(--switch-x) var(--switch-y)) }
+    to { clip-path:circle(145vmax at var(--switch-x) var(--switch-y)) }
+  }
+}
+
+.hero-spark {
+  position:absolute;
+  aspect-ratio:1;
+  background:var(--color-brand-orange);
+  border-radius:50%;
+  box-shadow:0 0 10px #ff953599;
+  animation: rise-spark ease-in-out infinite alternate;
+}
+.light .hero-spark { --spark-min:.26; --spark-max:.8; box-shadow:none }
+@keyframes rise-spark {
+  from { opacity:var(--spark-min,.12); transform:translate(0,0) }
+  to { opacity:var(--spark-max,.65); transform:translate(var(--drift),-145px) scale(1.55) }
+}
+[data-paused=true] :is(.hero-spark,.wave) { animation-play-state:paused }
+
+.cord-hint {
+  position:absolute;
+  left:40px;
+  top:calc(3 * var(--segment) + 17px);
+  transform:translate(-4px,-50%);
+  opacity:0;
+  pointer-events:none;
+  white-space:nowrap;
+  padding:6px 12px;
+  border:1px solid var(--print-edge);
+  border-radius:20px;
+  background:var(--color-brand-orange);
+  box-shadow:2px 2px var(--print-shadow);
+  color:#191919;
+  font:600 13px/1.3 var(--font-inter);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .cord-hint { transition:opacity .12s ease, transform .16s ease-out }
+}
+.pull-cord:has(button:focus-visible) .cord-hint {
+  opacity:1;
+  transform:translate(0,-50%);
+}
+@media (hover:hover) {
+  .pull-cord:has(button:hover) .cord-hint {
+    opacity:1;
+    transform:translate(0,-50%);
   }
 }

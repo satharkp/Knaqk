@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion as Motion } from 'framer-motion';
 import { Quote } from 'lucide-react';
 
 const testimonials = [
@@ -30,10 +30,10 @@ const testimonials = [
 
 const Testimonials = () => {
   return (
-    <section id="testimonials" className="py-24 px-6 bg-[var(--color-bg-secondary)] border-t border-[var(--color-border-primary)] overflow-hidden">
+    <section id="testimonials" className="py-14 md:py-24 px-6 bg-[var(--color-bg-secondary)] border-t border-[var(--color-border-primary)] overflow-hidden">
       <div className="container mx-auto">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-8 text-center md:text-left">
-          <motion.div
+          <Motion.div
             initial={{ opacity: 0, x: -30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
@@ -43,34 +43,34 @@ const Testimonials = () => {
             <p className="text-[var(--color-text-secondary)] text-xl font-inter">
               We don't just deliver projects; we build partnerships. Here's what some of our favorite clients have to say about the KNAQK experience.
             </p>
-          </motion.div>
+          </Motion.div>
 
-          <motion.div
+          <Motion.div
             initial={{ opacity: 0, scale: 0.8 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
             className="hidden md:block p-6 bg-[var(--color-bg-primary)] rounded-full border border-[var(--color-border-primary)] shadow-lg"
           >
-            <Quote size={40} className="text-[var(--color-brand-orange)]" />
-          </motion.div>
+            <Quote size={40} className="text-[var(--color-accent-ink)]" />
+          </Motion.div>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-5 xl:gap-6">
           {testimonials.map((testimonial, index) => (
-            <motion.div
+            <Motion.div
               key={index}
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: index * 0.1 }}
               whileHover={{ y: -10 }}
-              className="p-8 rounded-3xl bg-[var(--color-bg-primary)] border border-[var(--color-border-primary)] hover:border-[var(--color-brand-orange)] transition-all duration-300 group shadow-xl flex flex-col h-full"
+              className="p-5 sm:p-6 2xl:p-8 rounded-3xl bg-[var(--color-bg-primary)] border border-[var(--color-border-primary)] hover:border-[var(--color-brand-orange)] transition-all duration-300 group shadow-xl flex flex-col h-full"
             >
               <div className="flex items-center gap-4 mb-6">
                 <img
                   src={testimonial.image}
                   alt={testimonial.name}
-                  className="w-16 h-16 rounded-full border-2 border-[var(--color-brand-orange)] object-cover"
+                  className="size-14 shrink-0 rounded-full border-2 border-[var(--color-brand-orange)] object-cover"
                 />
                 <div>
                   <h4 className="text-lg font-brand font-bold text-[var(--color-text-primary)]">{testimonial.name}</h4>
@@ -83,7 +83,7 @@ const Testimonials = () => {
                   "{testimonial.content}"
                 </p>
               </div>
-            </motion.div>
+            </Motion.div>
           ))}
         </div>
       </div>

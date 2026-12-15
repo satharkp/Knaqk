@@ -1,111 +1,72 @@
-import { useRef, useEffect } from 'react';
-import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
+import { motion as Motion, useReducedMotion } from 'framer-motion';
+import { Sparkles } from 'lucide-react';
 import GlowingQ from './GlowingQ';
 
-const OpeningSequence = ({ onComplete }) => {
-  const container = useRef();
-  const bgRef = useRef();
-  const qRef = useRef();
+const rays = Array.from({ length: 14 }, (_, i) => i * 360 / 14);
 
-  useEffect(() => {
-    const images = [
-      "/hero.jpg",
-      "/logo.svg"
-    ];
-
-    images.forEach(src => {
-      const img = new Image();
-      img.src = src;
-    });
-  }, []);
-
-  useGSAP(() => {
-    const tl = gsap.timeline({
-      defaults: { ease: "power2.out" },
-      onComplete: onComplete
-    });
-
-    // Initial state
-    tl.set(bgRef.current, {
-      opacity: 0,
-      willChange: "opacity"
-    });
-
-    tl.set(qRef.current, {
-      scale: 0.6,
-      opacity: 0,
-      willChange: "transform, opacity",
-      transformOrigin: "50% 50%"
-    });
-
-    // Smooth fade-in of Q
-    tl.to(qRef.current, {
-      opacity: 1,
-      duration: 0.6
-    }, 0.4);
-
-    // Organic background flicker (soft)
-    tl.to(bgRef.current, {
-      opacity: 0.25,
-      duration: 0.4,
-      ease: "sine.inOut"
-    }, 0.6);
-
-    tl.to(bgRef.current, {
-      opacity: 0.1,
-      duration: 0.3,
-      ease: "sine.inOut"
-    });
-
-    tl.to(bgRef.current, {
-      opacity: 0.35,
-      duration: 0.45,
-      ease: "sine.inOut"
-    });
-
-    // Calm before expansion
-    tl.to(bgRef.current, {
-      opacity: 0.5,
-      duration: 0.6
-    });
-
-    // Cinematic expansion (NO extreme scaling)
-    tl.to(bgRef.current, {
-      opacity: 1,
-      duration: 1.4,
-      ease: "power3.inOut"
-    }, "+=0.2");
-
-    tl.to(qRef.current, {
-      scale: 35,
-      duration: 1.9,
-      ease: "power4.in"
-    }, "<");
-
-    tl.to(qRef.current, {
-      filter: "blur(6px)",
-      duration: 0.25,
-      ease: "power2.out"
-    }, "-=0.25");
-
-    // Immediate exit — no pause
-
-  }, { scope: container });
-
+function SparkBurst() {
   return (
-    <div ref={container} className="fixed inset-0 z-[100] flex items-center justify-center bg-black overflow-hidden pointer-events-none">
-      {/* Background Ambient Glow */}
-      <div
-        ref={bgRef}
-        className="absolute inset-0 bg-[var(--color-brand-orange)]"
-      />
+    <span aria-hidden="true" className="absolute inset-0 pointer-events-none">
+      {rays.map((angle, i) => (
+        <span key={angle} className="absolute inset-0" style={{ rotate: `${angle}deg` }}>
+          <Motion.span
+            className="absolute left-1/2 top-[12%] w-0.5 h-[9%] rounded-full bg-[var(--color-brand-orange)]"
+            initial={{ opacity: 0, y: 0 }}
+            animate={{ opacity: [0, 1, 0], y: i % 2 ? '-250%' : '-420%', scaleY: [0.4, 1, 0.1] }}
+            transition={{ duration: 0.58, ease: 'easeOut' }}
+          />
+        </span>
+      ))}
+    </span>
+  );
+}
 
-      {/* The Glowing Q Centered */}
-      <div ref={qRef} className="relative z-10 flex items-center justify-center">
-        <GlowingQ className="w-24 h-24 xs:w-32 xs:h-32 md:w-64 md:h-64" />
-      </div>
-    </div>
+// Keep the original bulb mounted so only the sparks replay on each press.
+const OpeningSequence = ({ play, onSpark, ideaIndex, bulbRef }) => {
+  const reduced = useReducedMotion();
+  return (
+    <Motion.div
+      className="absolute z-10"
+      initial={play ? { top: '50%', y: '-50%', scale: 1.22, opacity: 0 } : false}
+      animate={{ top: '0%', y: '0%', scale: 1, opacity: 1 }}
+      transition={{
+        default: { delay: 0.88, duration: 0.94, ease: [0.65, 0, 0.18, 1] },
+        opacity: { duration: 0.32, ease: 'easeOut' },
+      }}
+    >
+      {play && (
+        <Motion.div
+          className="absolute inset-0 rounded-full bg-[var(--color-brand-orange)] blur-3xl pointer-events-none"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: [0, 0.48, 0], scale: [0.65, 1.2, 1.45] }}
+          transition={{ delay: 0.36, duration: 1.44, times: [0, 0.4, 1], ease: 'easeInOut' }}
+        />
+      )}
+      <Motion.button
+        ref={bulbRef}
+        type="button"
+        aria-controls="hero-idea"
+        onClick={onSpark}
+        whileHover={reduced ? undefined : { scale: 1.055, rotate: -4 }}
+        whileTap={reduced ? undefined : { scale: 0.92, rotate: 3 }}
+        transition={{ type: 'spring', stiffness: 360, damping: 18 }}
+        className="group relative flex justify-center rounded-full cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-amber-500"
+      >
+        <span aria-hidden="true" className="pointer-events-none">
+          <GlowingQ className="size-[var(--bulb-size)]" intro={play} />
+        </span>
+        {!reduced && ideaIndex >= 0 && <SparkBurst key={ideaIndex} />}
+        <Motion.span
+          initial={play ? { opacity: 0 } : false}
+          animate={{ opacity: 1 }}
+          transition={{ delay: play ? 1.8 : 0 }}
+          className="absolute top-full flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-[var(--color-text-primary)] group-hover:underline underline-offset-4"
+        >
+          <Sparkles size={14} className="text-[var(--color-accent-ink)]" />
+          {ideaIndex < 0 ? 'Spark an idea' : 'Another idea'}
+        </Motion.span>
+      </Motion.button>
+    </Motion.div>
   );
 };
 
