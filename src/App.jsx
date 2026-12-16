@@ -9,6 +9,7 @@ import ScrollProgress from './components/ScrollProgress';
 import Home from './pages/Home';
 import NotFound from './pages/NotFound';
 
+const Portfolio = lazy(() => import('./components/Portfolio'));
 const About = lazy(() => import('./pages/About'));
 const Marketing = lazy(() => import('./pages/Marketing'));
 const WebDevelopment = lazy(() => import('./pages/WebDevelopment'));
@@ -33,6 +34,7 @@ const App = () => {
             <Route path="/advertising" element={<PageWrapper><Advertising /></PageWrapper>} />
             <Route path="/branding" element={<PageWrapper><Branding /></PageWrapper>} />
             <Route path="/web-development" element={<PageWrapper><WebDevelopment /></PageWrapper>} />
+            <Route path="/work" element={<PageWrapper><Portfolio /></PageWrapper>} />
             <Route path="/about" element={<PageWrapper><About /></PageWrapper>} />
             <Route path="*" element={<PageWrapper><NotFound /></PageWrapper>} />
           </Routes>
@@ -53,9 +55,16 @@ const PageWrapper = ({ children }) => {
   useEffect(() => {
     if (!lenis) return;
     // Wait for menu locks and route layout to settle before measuring anchors.
-    const frame = requestAnimationFrame(() => {
-      lenis.resize();
+    let cancelled = false;
+    const frame = requestAnimationFrame(async () => {
       const target = hash && document.getElementById(hash.slice(1));
+      // A direct section link can arrive while the brand fonts still change line breaks.
+      if (target && previousKey.current === null && document.fonts.status === 'loading') {
+        const start = window.scrollY;
+        await document.fonts.ready;
+        if (cancelled || Math.abs(window.scrollY - start) > 1) return;
+      }
+      lenis.resize();
       const returningHome = pathname === '/' && previousKey.current !== null;
       previousKey.current = key;
       lenis.scrollTo(target || 0, {
@@ -64,7 +73,10 @@ const PageWrapper = ({ children }) => {
         easing: t => 1 - (1 - t) ** 4,
       });
     });
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+    };
   }, [hash, key, pathname, lenis]);
 
   return (

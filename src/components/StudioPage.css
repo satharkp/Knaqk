@@ -1,0 +1,127 @@
+.studio-page {
+  --accent: var(--color-brand-orange);
+  --rule: var(--color-border-primary);
+  width: min(88%, 1160px);
+  margin-inline: auto;
+  padding-block: clamp(7rem, 10vw, 10rem) clamp(3rem, 6vw, 6rem);
+}
+.studio-page a, .studio-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 44px;
+  font-weight: 600;
+}
+.studio-back { font-size: .9rem }
+.studio-page a:not(.studio-cta):hover { text-decoration: underline 2px var(--accent); text-underline-offset: .35em }
+.studio-lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1.6rem 3%;
+  padding-block: clamp(1.25rem, 3vw, 3rem) clamp(3rem, 6vw, 6rem);
+}
+.studio-lead h1 {
+  align-self: end;
+  font: 900 min(8.45vw, 7rem)/1.04 var(--font-brand);
+  letter-spacing: -.032em;
+}
+.studio-lead h1.long-title { font-size: min(7vw, 5.8rem) }
+.studio-lead h1 span { color: var(--accent) }
+.studio-page p, .studio-page li {
+  color: var(--color-text-secondary);
+  font-size: clamp(1rem, 1.32vw, 1.16rem);
+  line-height: 1.72;
+  text-wrap: pretty;
+}
+.studio-lead p {
+  align-self: start;
+  max-width: 43ch;
+  font-size: clamp(1.125rem, 1.7vw, 1.45rem);
+  line-height: 1.55;
+}
+.studio-mark {
+  grid-area: 1 / 2 / 3;
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
+.studio-mark > svg { width: 100% }
+.studio-illustration { position: absolute; width: 64% }
+.studio-stamp {
+  position: absolute;
+  width: 51%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: #232323;
+  border: 2px solid var(--print-edge);
+  box-shadow: 3px 5px var(--print-shadow);
+  border-radius: 50%;
+  transform: rotate(-13deg);
+}
+.studio-stamp svg { width: 60%; height: 60% }
+@media (prefers-reduced-motion: no-preference) {
+  .studio-stamp, .studio-illustration { animation: bob 5s ease-in-out infinite alternate; transition: rotate .45s }
+  .studio-mark:hover :is(.studio-stamp, .studio-illustration) { rotate: 18deg }
+  @keyframes bob { to { transform: translateY(-5%) rotate(-6deg) } }
+}
+.studio-row {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  column-gap: 5%;
+  padding-block: clamp(2rem, 4.4vw, 4rem);
+  border-top: 1px solid var(--rule);
+}
+.studio-row h2 {
+  display: flex;
+  align-items: baseline;
+  gap: .7em;
+  font: 700 clamp(1.65rem, 3.1vw, 2.8rem)/1.15 var(--font-brand);
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+.studio-row small {
+  font: 600 .875rem monospace;
+  letter-spacing: .08em;
+  border-bottom: 3px solid var(--accent);
+}
+.studio-row li { display: flex; align-items: baseline; gap: .8rem }
+.studio-row li + li { margin-top: 1rem }
+.studio-row li svg { flex: none; fill: var(--accent); stroke: var(--accent) }
+.studio-end {
+  border-top: 1px solid var(--rule);
+  padding-top: clamp(2rem, 4vw, 4rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+}
+.studio-cta {
+  background: var(--color-brand-orange);
+  color: #232323;
+  border: 1.5px solid var(--print-edge);
+  box-shadow: 2px 3px var(--print-shadow);
+  border-radius: 100px;
+  padding: .95rem 1.5rem;
+}
+.studio-cta:hover { transform: translateY(-2px) }
+@media (width < 48rem) {
+  .studio-lead { grid-template-columns: 1fr; gap: 1.25rem }
+  .studio-lead h1 { font-size: 13.8vw }
+  .studio-lead h1.long-title { font-size: 11.7vw }
+  .studio-mark { grid-area: auto; width: min(58vw, 16rem); justify-self: center }
+  .studio-lead p { max-width: 100% }
+  .studio-row { grid-template-columns: 1fr; gap: 1rem }
+  .studio-end { gap: 1rem }
+}
+.service-art {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(1px 2px 0 #232323) drop-shadow(1px 3px 2px #0002);
+}

@@ -1,0 +1,121 @@
+.lost-page {
+  width: min(92%, 940px);
+  min-height: 100svh;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(20px, 4svh, 44px);
+  padding: 112px 0 36px;
+}
+.lost-page h1, .arcade h2 {
+  display: flex;
+  align-items: center;
+  font: 700 clamp(1.5rem,4.3vw,3.6rem)/1.1 var(--font-brand);
+  letter-spacing: -.05em;
+}
+.lost-page h1 { justify-content: center; gap: .5em }
+.lost-page strong {
+  color: var(--color-brand-orange);
+  font-size: 1.55em;
+  font-weight: 900;
+  transform: rotate(-5deg);
+  text-shadow: .035em .045em var(--print-shadow);
+  -webkit-text-stroke: .03em var(--print-edge);
+  paint-order: stroke fill;
+}
+.arcade {
+  background: var(--color-bg-secondary);
+  border: 2px solid var(--color-text-primary);
+  border-radius: 1.6rem;
+  overflow: hidden;
+  box-shadow: 4px 6px var(--color-brand-orange);
+}
+.arcade header, .run-controls, .run-controls > div, .run-score, .run-score span,
+.lost-links, .lost-links > *, .run-pause {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+}
+.arcade header, .run-controls {
+  padding: 1rem clamp(1rem,3vw,2rem);
+  justify-content: space-between;
+}
+.arcade h2 { font-size: clamp(1.15rem,2.4vw,1.7rem); gap: .32em }
+.run-score { gap: 1.6rem; font: bold 1rem monospace; letter-spacing: .08em }
+.run-score span { gap: .45rem }
+.run-score svg { color: var(--control-ink,var(--color-brand-orange)) }
+.lost-page button { cursor: pointer; touch-action: manipulation }
+.playfield {
+  display:block;
+  position:relative;
+  width:100%;
+  border-block: 1px solid var(--color-border-primary);
+  background: linear-gradient(var(--color-bg-primary), var(--color-bg-secondary));
+  outline-offset: -4px;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.run-track { display:block; width:100%; height:auto }
+.run-result {
+  position:absolute;
+  inset:0;
+  display:grid;
+  align-content:center;
+  gap:.35rem;
+  background:color-mix(in srgb,var(--color-bg-primary) 82%,transparent);
+  font:700 clamp(1.8rem,5vw,3.6rem)/1.2 var(--font-brand);
+  letter-spacing:-.045em;
+}
+.run-result small { font:600 .92rem var(--font-inter); letter-spacing:0 }
+.run-controls { padding-block:1.25rem }
+.run-controls p { font-size:.94rem; line-height:1.7; color:var(--color-text-secondary) }
+.run-controls kbd { font-size:.85em; padding:.1em .4em; border:1px solid; border-radius:5px }
+.run-controls .studio-cta { justify-content:center; min-width:9.5rem; padding:.75rem 1rem }
+.run-pause { justify-content:center; width:44px; height:44px; border:1px solid; border-radius:50% }
+.lost-links { justify-content:center; gap:2rem }
+.lost-links > * { min-height:44px; font-weight:600; gap:.45rem }
+.lost-links > *:hover { text-decoration:underline 2px var(--color-brand-orange); text-underline-offset:.35em }
+@media (width < 49rem) {
+  .run-controls { flex-direction:column; text-align:center }
+  .run-controls p { max-width:36ch; font-size:.87rem }
+  .run-score { font-size:.83rem; gap:.7rem; letter-spacing:.02em }
+  .arcade header { padding-inline:.8rem }
+  .lost-links { gap:1.4rem; font-size:.9rem }
+  .lost-page h1 { font-size:clamp(1.1rem,5.9vw,2.25rem) }
+}
+@media (width < 23rem) {
+  .arcade h2 svg { display:none }
+  .run-score { gap:.5rem }
+}
+@media (max-height: 32rem) and (orientation:landscape) {
+  .lost-page { padding-top:74px; gap:12px; width:min(88%,140svh) }
+  .lost-page h1 { font-size:1.15rem }
+  .arcade header, .run-controls { padding-block:.5rem }
+  .run-controls { flex-direction:row }
+  .run-controls p { font-size:.76rem }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .arcade[data-mode=playing] .run-feet path { animation:stride .28s linear alternate infinite }
+  .arcade[data-mode=playing] .run-feet path + path { animation-delay:-.28s }
+  @keyframes stride { from { transform:translateX(-4px) } to { transform:translateX(4px) } }
+}
+
+.run-controls .run-info { flex-direction:column; align-items:flex-start; gap:.5rem }
+.run-charge, .run-charge > span:first-child { display:flex; align-items:center; gap:.55rem }
+.run-charge { font-size:.81rem; font-weight:600 }
+.run-charge > span:first-child { gap:3px }
+.run-charge b {
+  display:grid;
+  place-items:center;
+  width:1.5em;
+  height:1.6em;
+  font-family:var(--font-brand);
+  border:1px solid var(--color-border-primary);
+  border-radius:5px;
+}
+.run-charge .lit { background:var(--color-brand-orange); color:#242424; border-color:currentColor }
+@media (width < 49rem) {
+  .run-controls .run-info { align-items:center }
+  .run-charge { font-size:.75rem; flex-wrap:wrap; justify-content:center }
+}

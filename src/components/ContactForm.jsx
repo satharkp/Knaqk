@@ -1,239 +1,155 @@
-import { useEffect, useState } from 'react';
-import { motion as Motion, AnimatePresence } from 'framer-motion';
-import { Send, CheckCircle, User, Mail, MessageSquare, Briefcase, Loader2 } from 'lucide-react';
-import emailjs from "@emailjs/browser";
+import { useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { ArrowUpRight, CheckCircle, Loader2 } from 'lucide-react';
+import emailjs from '@emailjs/browser';
 
-const initialForm = {
-  name: '',
-  email: '',
-  project: 'Web Development',
-  message: '',
-};
+const projects = ['Web Development', 'Branding', 'Marketing', 'Advertising', 'Other'];
+const emptyForm = { name: '', email: '', project: '', message: '' };
 
-const ContactForm = () => {
-  const [formData, setFormData] = useState(initialForm);
+const labelClass = 'block mb-2 text-sm font-semibold';
+const inputClass = 'block w-full rounded-xl border border-[var(--field-border)] bg-[var(--field-bg)] px-4 py-3 text-base text-[var(--color-text-primary)] placeholder:text-[var(--placeholder)] focus:border-[var(--control-ink,var(--color-brand-orange))]';
+
+export default function ContactForm() {
+  const requestedProject = useLocation().state?.project;
+  const [form, setForm] = useState(emptyForm);
   const [status, setStatus] = useState('idle');
-  const [focusedField, setFocusedField] = useState(null);
+  const nameInput = useRef(null);
+  const sending = status === 'sending';
+  const project = form.project || (projects.includes(requestedProject) ? requestedProject : projects[0]);
 
-  useEffect(() => {
-    if (status !== 'success') return;
-    const timer = setTimeout(() => setStatus('idle'), 5000);
-    return () => clearTimeout(timer);
-  }, [status]);
+  function handleChange(event) {
+    const { name, value } = event.target;
+    setForm(previous => ({ ...previous, [name]: value }));
+  }
 
-  const handleSubmit = async (event) => {
+  async function handleSubmit(event) {
     event.preventDefault();
-    if (status === 'sending') return;
-
+    if (sending) return;
     setStatus('sending');
     try {
       await emailjs.send(
-        "service_swh957d",
-        "template_zwglz5d",
-        formData,
-        "dT751PEBRuwUk_kMC"
+        'service_swh957d',
+        'template_zwglz5d',
+        { ...form, project },
+        'dT751PEBRuwUk_kMC'
       );
-      setFormData(initialForm);
+      setForm(emptyForm);
       setStatus('success');
-    } catch (error) {
-      console.error('EmailJS Error:', error);
-      setStatus('idle');
-      alert('Failed to send message. Please try again.');
+    } catch {
+      setStatus('error');
     }
-  };
+  }
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-  };
+  function startAgain() {
+    setStatus('idle');
+    requestAnimationFrame(() => nameInput.current?.focus());
+  }
 
-  const inputClasses = (field) => `
-    w-full bg-[var(--field-bg)] border rounded-xl px-4 py-3 text-[var(--color-text-primary)]
-    focus:outline-none transition-all duration-300 placeholder:text-[var(--placeholder)]
-    ${focusedField === field
-      ? 'border-[var(--control-ink,var(--color-brand-orange))] shadow-[0_0_15px_rgba(255,149,53,0.2)]'
-      : 'border-[var(--field-border)]'
-    }
-  `;
+  if (status === 'success') {
+    return (
+      <div className="w-full min-w-0 py-8">
+        <div role="status">
+          <CheckCircle aria-hidden="true" size={44} className="mb-4 text-[var(--control-ink,var(--color-brand-orange))]" />
+          <h3 className="font-brand text-3xl font-bold">Message sent</h3>
+          <p className="mt-2 text-[var(--color-text-secondary)]">Thanks for reaching out. We’ll reply by email.</p>
+        </div>
+        <button type="button" className="studio-cta mt-6 cursor-pointer" onClick={startAgain}>
+          Send another message <ArrowUpRight aria-hidden="true" size={18} />
+        </button>
+      </div>
+    );
+  }
 
   return (
-    <div className="w-full max-w-2xl px-4 sm:px-6 py-8 sm:py-12 md:py-16 bg-[var(--color-bg-secondary)]/80 border border-[var(--color-border-primary)] rounded-[2.5rem] backdrop-blur-xl relative overflow-hidden shadow-[var(--panel-shadow)]">
-      {/* Dynamic Background Glows */}
-      <Motion.div
-        animate={{
-          scale: [1, 1.2, 1],
-          opacity: [0.3, 0.5, 0.3]
-        }}
-        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -top-32 -right-32 w-96 h-96 bg-[var(--color-brand-orange)]/10 rounded-full blur-[120px] pointer-events-none"
-      />
-      <Motion.div
-        animate={{
-          scale: [1, 1.3, 1],
-          opacity: [0.2, 0.4, 0.2]
-        }}
-        transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-        className="absolute -bottom-32 -left-32 w-96 h-96 bg-[var(--color-brand-orange)]/5 rounded-full blur-[120px] pointer-events-none"
-      />
+    <form onSubmit={handleSubmit} className="@container w-full min-w-0 text-left" aria-label="Project enquiry">
+      <fieldset disabled={sending} className="min-w-0 space-y-6">
+        <div className="grid gap-5 @min-[30rem]:grid-cols-2">
+          <div className="min-w-0">
+            <label className={labelClass} htmlFor="contact-name">Name</label>
+            <input
+              ref={nameInput}
+              id="contact-name"
+              name="name"
+              autoComplete="name"
+              value={form.name}
+              onChange={handleChange}
+              placeholder="Your name"
+              required
+              className={inputClass}
+            />
+          </div>
+          <div className="min-w-0">
+            <label className={labelClass} htmlFor="contact-email">Email</label>
+            <input
+              id="contact-email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              value={form.email}
+              onChange={handleChange}
+              placeholder="you@example.com"
+              required
+              className={inputClass}
+            />
+          </div>
+        </div>
 
-      <AnimatePresence mode="wait">
-        {status === 'success' ? (
-          <Motion.div
-            key="success"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            className="flex flex-col items-center justify-center text-center py-20"
-          >
-            <Motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ type: "spring", stiffness: 200, damping: 12 }}
-              className="w-24 h-24 bg-[var(--color-brand-orange)] rounded-full flex items-center justify-center mb-8 shadow-[0_0_50px_rgba(255,149,53,0.5)]"
-            >
-              <CheckCircle size={48} className="text-black" />
-            </Motion.div>
-            <h3 className="text-3xl sm:text-4xl font-brand font-bold text-[var(--color-text-primary)] mb-4">Message Ignited!</h3>
-            <p className="text-[var(--color-text-secondary)] font-inter text-xl max-w-sm">
-              Our team has received your signal. We'll be in touch before the fuse runs out.
-            </p>
-          </Motion.div>
-        ) : (
-          <Motion.form
-            key="form"
-            onSubmit={handleSubmit}
-            className="space-y-8 relative z-10"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          >
-            <div className="grid md:grid-cols-2 gap-8">
-              {/* Name Field */}
-              <div className="space-y-3">
-                <label htmlFor="contact-name" className="text-xs font-brand font-bold text-[var(--control-ink,var(--color-brand-orange))] uppercase tracking-[0.2em] flex items-center gap-2 ml-1">
-                  <User size={14} /> Name
-                </label>
-                <div className="relative group">
-                  <input
-                    required
-                    type="text"
-                    id="contact-name" name="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    onFocus={() => setFocusedField('name')}
-                    onBlur={() => setFocusedField(null)}
-                    placeholder="Your Name"
-                    className={inputClasses('name')}
-                  />
-                </div>
-              </div>
-
-              {/* Email Field */}
-              <div className="space-y-3">
-                <label htmlFor="contact-email" className="text-xs font-brand font-bold text-[var(--control-ink,var(--color-brand-orange))] uppercase tracking-[0.2em] flex items-center gap-2 ml-1">
-                  <Mail size={14} /> Email
-                </label>
-                <div className="relative group">
-                  <input
-                    required
-                    type="email"
-                    id="contact-email" name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    onFocus={() => setFocusedField('email')}
-                    onBlur={() => setFocusedField(null)}
-                    placeholder="hello@example.com"
-                    className={inputClasses('email')}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Project Type */}
-            <div className="space-y-3">
-              <label htmlFor="contact-project" className="text-xs font-brand font-bold text-[var(--control-ink,var(--color-brand-orange))] uppercase tracking-[0.2em] flex items-center gap-2 ml-1">
-                <Briefcase size={14} /> Project Type
-              </label>
-              <div className="relative group">
-                <select
-                  id="contact-project" name="project"
-                  value={formData.project}
+        <fieldset className="min-w-0">
+          <legend className={labelClass}>What do you need?</legend>
+          <div className="flex flex-wrap gap-2">
+            {projects.map(option => (
+              <label key={option} className="relative cursor-pointer">
+                <input
+                  type="radio"
+                  name="project"
+                  value={option}
+                  checked={project === option}
                   onChange={handleChange}
-                  onFocus={() => setFocusedField('project')}
-                  onBlur={() => setFocusedField(null)}
-                  className={`${inputClasses('project')} cursor-pointer appearance-none`}
-                >
-                  <option value="Web Development" className="bg-[var(--color-bg-secondary)]">Web Development</option>
-                  <option value="Marketing" className="bg-[var(--color-bg-secondary)]">Marketing</option>
-                  <option value="Advertising" className="bg-[var(--color-bg-secondary)]">Advertising</option>
-                  <option value="Branding" className="bg-[var(--color-bg-secondary)]">Branding</option>
-                  <option value="Other" className="bg-[var(--color-bg-secondary)]">Other</option>
-                </select>
-                <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none border-t-4 border-l-4 border-r-4 border-transparent border-t-[var(--control-ink,var(--color-brand-orange))] w-0 h-0" />
-              </div>
-            </div>
-
-            {/* Message Field */}
-            <div className="space-y-3">
-              <label htmlFor="contact-message" className="text-xs font-brand font-bold text-[var(--control-ink,var(--color-brand-orange))] uppercase tracking-[0.2em] flex items-center gap-2 ml-1">
-                <MessageSquare size={14} /> How can we help?
-              </label>
-              <div className="relative group">
-                <textarea
-                  required
-                  id="contact-message" name="message"
-                  value={formData.message}
-                  onChange={handleChange}
-                  onFocus={() => setFocusedField('message')}
-                  onBlur={() => setFocusedField(null)}
-                  rows="5"
-                  placeholder="Tell us about your mission..."
-                  className={`${inputClasses('message')} resize-none`}
+                  className="peer sr-only"
                 />
-              </div>
-            </div>
+                <span className="inline-flex min-h-11 items-center rounded-full border border-[var(--field-border)] px-2.5 text-sm font-medium transition-colors hover:border-[var(--color-text-primary)] peer-checked:border-[#232323] peer-checked:bg-[var(--color-brand-orange)] peer-checked:text-[#232323] peer-checked:shadow-[1px_2px_var(--print-shadow)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--control-ink,var(--color-brand-orange))]">
+                  {option}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
-            <Motion.button
-              disabled={status === 'sending'}
-              type="submit"
-              whileHover={{ scale: status === 'sending' ? 1 : 1.02 }}
-              whileTap={{ scale: status === 'sending' ? 1 : 0.98 }}
-              className={`w-full py-5 rounded-2xl font-brand font-bold text-xl flex items-center justify-center gap-3 transition-all duration-300 relative overflow-hidden group
-                ${status === 'sending'
-                  ? 'bg-[var(--field-bg)] text-[var(--color-text-secondary)] cursor-not-allowed'
-                  : 'bg-[var(--color-brand-orange)] text-black shadow-[0_10px_30px_rgba(255,149,53,0.3)] hover:shadow-[0_15px_40px_rgba(255,149,53,0.5)]'}`}
-            >
-              <AnimatePresence mode="wait">
-                {status === 'sending' ? (
-                  <Motion.div
-                    key="sending"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    className="flex items-center gap-3"
-                  >
-                    <Loader2 size={24} className="animate-spin" />
-                    <span>Igniting...</span>
-                  </Motion.div>
-                ) : (
-                  <Motion.div
-                    key="idle"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    className="flex items-center gap-3"
-                  >
-                    <span>Send Message</span>
-                    <Send size={20} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-                  </Motion.div>
-                )}
-              </AnimatePresence>
-            </Motion.button>
-          </Motion.form>
+        <div>
+          <label className={labelClass} htmlFor="contact-message">Project details</label>
+          <textarea
+            id="contact-message"
+            name="message"
+            value={form.message}
+            onChange={handleChange}
+            placeholder="Tell us what you have in mind."
+            rows={4}
+            required
+            className={`${inputClass} min-h-28 resize-y`}
+          />
+        </div>
+
+        {status === 'error' && (
+          <p role="alert" className="text-sm leading-relaxed">
+            We couldn’t send your message. Try again or email{' '}
+            <a className="wrap-anywhere font-semibold underline underline-offset-4" href="mailto:knaqk.co@gmail.com">
+              knaqk.co@gmail.com
+            </a>.
+          </p>
         )}
-      </AnimatePresence>
-    </div>
-  );
-};
 
-export default ContactForm;
+        <button
+          type="submit"
+          disabled={sending}
+          className="studio-cta w-full cursor-pointer justify-center disabled:cursor-wait @min-[25rem]:w-auto"
+        >
+          {sending ? (
+            <><Loader2 aria-hidden="true" size={18} className="motion-safe:animate-spin" /> Sending…</>
+          ) : (
+            <>Send message <ArrowUpRight aria-hidden="true" size={19} /></>
+          )}
+        </button>
+      </fieldset>
+    </form>
+  );
+}

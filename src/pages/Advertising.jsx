@@ -1,79 +1,21 @@
-import { motion as Motion } from 'framer-motion';
-import { Megaphone, ArrowLeft } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import StudioPage from '../components/StudioPage';
 
-
-const Advertising = () => {
-
-
+export default function Advertising() {
   return (
-    <div className="min-h-screen bg-[var(--color-bg-primary)] pt-32 pb-20 px-6">
-      <div className="container mx-auto max-w-4xl">
-        <Link to="/" className="inline-flex items-center text-[var(--control-ink,var(--color-brand-orange))] hover:underline hover:text-[var(--color-text-primary)] transition-colors mb-8 group">
-          <ArrowLeft size={20} className="mr-2 group-hover:-translate-x-1 transition-transform" />
-          Back to Home
-        </Link>
-
-        <Motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-        >
-          <div className="flex flex-col items-start sm:flex-row sm:items-center gap-4 mb-6">
-            <div className="p-4 rounded-2xl bg-[var(--color-brand-orange)]/10 text-[var(--control-ink,var(--color-brand-orange))]">
-              <Megaphone size={40} />
-            </div>
-            <h1 className="text-[clamp(1.75rem,7.8vw,4.5rem)] leading-tight font-brand font-bold text-[var(--color-text-primary)]">Advertising</h1>
-          </div>
-
-          <p className="text-xl md:text-2xl text-[var(--color-text-secondary)] font-inter leading-relaxed mb-12">
-            Creative campaigns that spark conversations and ignite consumer interest. We turn heads and drive results.
-          </p>
-
-          <div className="grid md:grid-cols-2 gap-8 mb-16">
-            <div className="p-5 sm:p-8 rounded-3xl bg-[var(--color-bg-secondary)] border border-[var(--color-border-primary)]">
-              <h3 className="text-2xl font-brand font-bold text-[var(--control-ink,var(--color-brand-orange))] mb-4">Creative Content</h3>
-              <p className="text-[var(--color-text-secondary)] font-inter">
-                From high-impact video to striking static ads, we create content that demands attention and stops the scroll.
-              </p>
-            </div>
-            <div className="p-5 sm:p-8 rounded-3xl bg-[var(--color-bg-secondary)] border border-[var(--color-border-primary)]">
-              <h3 className="text-2xl font-brand font-bold text-[var(--control-ink,var(--color-brand-orange))] mb-4">Omni-channel Reach</h3>
-              <p className="text-[var(--color-text-secondary)] font-inter">
-                We manage your presence across all major platforms, ensuring a consistent and powerful message everywhere your customers are.
-              </p>
-            </div>
-          </div>
-
-          <section className="py-12 border-t border-[var(--color-border-primary)]">
-            <h2 className="text-3xl font-brand font-bold text-[var(--color-text-primary)] mb-8">Our Approach</h2>
-            <div className="space-y-6">
-              <div className="flex gap-4">
-                <div className="w-2 h-2 mt-2.5 rounded-full bg-[var(--color-brand-orange)] shrink-0" />
-                <p className="text-lg text-[var(--color-text-secondary)]">Bold storytelling that resonates with your target audience.</p>
-              </div>
-              <div className="flex gap-4">
-                <div className="w-2 h-2 mt-2.5 rounded-full bg-[var(--color-brand-orange)] shrink-0" />
-                <p className="text-lg text-[var(--color-text-secondary)]">A/B testing and optimization for maximum conversion.</p>
-              </div>
-              <div className="flex gap-4">
-                <div className="w-2 h-2 mt-2.5 rounded-full bg-[var(--color-brand-orange)] shrink-0" />
-                <p className="text-lg text-[var(--color-text-secondary)]">Budget-conscious scaling that rewards performance.</p>
-              </div>
-            </div>
-          </section>
-
-
-
-          <div className="mt-16 flex justify-center">
-            <Link to="/#contact" className="text-center px-5 sm:px-10 py-4 bg-[var(--color-brand-orange)] text-black font-brand font-bold text-xl rounded-full hover:bg-white hover:scale-105 transition-all shadow-[0_0_30px_rgba(255,149,53,0.3)]">
-              Get in Touch
-            </Link>
-          </div>
-        </Motion.div>
-      </div>
-    </div>
+    <StudioPage
+      title="Advertising"
+      intro="We turn one clear idea into ads that fit the places your customers spend their time."
+      sections={[
+        ['Creative direction', 'We pair a story with a specific action, like booking a visit or trying a product. Then we make the videos, images and copy to tell it.'],
+        ['Media planning', 'A short video and a static ad have different jobs. We match the message and format to each platform while keeping the campaign recognisable.'],
+      ]}
+      focus="Our approach"
+      points={[
+        'Choose a story that matters to your audience.',
+        'Test different headlines, visuals and calls to action.',
+        'Move budget towards the ads that bring in results.',
+      ]}
+      next={['Web development', '/web-development']}
+    />
   );
-};
-
-export default Advertising;
+}

@@ -43,7 +43,7 @@
 .studio-inner { grid-template-columns: minmax(0,1fr) minmax(0,1.16fr); grid-template-rows:auto auto; gap: 32px 9%; align-items:center; }
 .studio-copy { align-self:end }
 .studio-copy p:last-child { margin-top: 20px }
-.studio-art { grid-column:2; grid-row:1/3; padding: 9% 14%; background-color:#ff9535; background-image: repeating-linear-gradient(115deg, #0505050b 0 1px, transparent 1px 5px); overflow:hidden; }
+.studio-art { position:relative; border-radius: 1.5rem; grid-column:2; grid-row:1/3; padding: 9% 14%; background-color:#ff9535; background-image: repeating-linear-gradient(115deg, #0505050b 0 1px, transparent 1px 5px); overflow:hidden; }
 .studio-art canvas { width:100%; display:block; transform:rotate(4deg); box-shadow:12px 20px 36px #05050560,0 0 0 1px #05050550; transition: transform .45s; }
 .studio-art:hover canvas { transform:rotate(0) scale(1.04) }
 .studio-controls { align-self:start; }
@@ -51,7 +51,18 @@
 .studio-controls input { width:100%; accent-color:var(--color-accent-ink); cursor:pointer; display:block }
 #poster-title { border-bottom:1px solid var(--rule); padding: 5px 0 10px; font:700 1.65rem var(--font-brand); cursor:text }
 #poster-form { height:32px; }
-.styles { display:flex; gap:8px; margin:20px 0; }
+.styles { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:18px 0; }
+.studio-controls .styles button { display:grid; justify-items:center; gap:2px; border-radius:14px; padding:6px 0 7px; font-size:.8rem }
+.styles canvas { width:clamp(32px,3vw,44px); height:auto }
+.poster-type,.poster-type > div { display:flex; align-items:center; justify-content:space-between; gap:4px }
+.poster-type button { min-height:42px; padding:0 .5em; font-size:.88rem; font-weight:700 }
+.poster-type button:nth-child(2) { font:italic bold 1rem Georgia,serif }
+.poster-type button:nth-child(3) { font-family:monospace }
+.poster-type button[aria-pressed=true] { text-decoration:underline 3px var(--color-brand-orange); text-underline-offset:5px }
+@media (prefers-reduced-motion:no-preference) {
+  .styles canvas { transition:transform .3s ease }
+  .styles button:is(:hover,:focus-visible) canvas { transform:rotate(15deg) scale(1.12) }
+}
 .styles button, .studio-actions button { flex:1; padding:12px 4px; border:1px solid var(--rule); border-radius:30px; font-size:.93rem; font-weight:600; }
 .styles button[aria-pressed=true], .styles button:hover, .studio-actions button:hover { border-color:var(--color-accent-ink); }
 .styles button[aria-pressed=true] { background:#ff953519 }
@@ -60,7 +71,7 @@
 @media(width < 48rem) {
   .offerings,.studio-inner { grid-template-columns:minmax(0,1fr); gap:32px; }
   .offerings br, .studio h2 br { display:none }
-  .offerings em::before, .studio em::before { content:' ' }
+  .offerings h2 em, .studio h2 em { margin-inline-start: .2em }
   .studio-art { grid-area:auto; padding:6% 12% }
   .studio-art canvas { margin:auto }
   .offerings button small { width:2rem }
@@ -145,14 +156,14 @@ body:has(.print-preview[open]) { overflow:hidden }
   --marker-start: 64%;
 }
 :is(.offerings,.studio-copy,.process-art) h2 { line-height:1.12 }
-:is(.offerings,.studio-copy,.process-art) h2 em,
+:is(.offerings,.studio-copy,.process-art) h2 em, .print-heading em,
 .studio-title {
   color:var(--color-brand-orange);
   -webkit-text-stroke:.035em var(--print-edge);
   paint-order:stroke fill;
   text-shadow:.035em .047em 0 var(--print-shadow);
 }
-:is(.offerings,.studio-copy,.process-art) h2 em {
+:is(.offerings,.studio-copy,.process-art) h2 em, .print-heading em {
   display:inline-block;
   transform:rotate(-3deg);
   transform-origin:20% 70%;
@@ -263,4 +274,13 @@ body:has(.print-preview[open]) { overflow:hidden }
 .print-preview div { flex-wrap: wrap; gap: .5rem }
 @media (max-height: 32rem) {
   .print-preview img { max-height: 40dvh }
+}
+
+.site-nav a[aria-current] { text-decoration: underline 2px var(--color-brand-orange); text-underline-offset: .4em }
+.site-nav .studio-nav:last-child[aria-current] { text-decoration-color: currentColor }
+.site-nav > .container, footer > .container { max-width: 1330px; padding-inline: min(6%, 85px) }
+footer > .container { row-gap: 2.5rem }
+footer h3 { letter-spacing: -.03em }
+@media (min-width: 64rem) {
+  footer > .container { grid-template-columns: 1.4fr 1fr 1fr }
 }

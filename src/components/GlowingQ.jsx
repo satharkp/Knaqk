@@ -1,19 +1,20 @@
-import { motion as Motion } from 'framer-motion';
+import { motion as Motion, useReducedMotion } from 'framer-motion';
 
 const GlowingQ = ({ className, intro = false }) => {
+  const reduced = useReducedMotion();
   return (
     <div className={`relative flex items-center justify-center ${className}`}>
       {/* The Glow Effect Background */}
       <Motion.div
         className="absolute inset-0 bg-[var(--color-brand-orange)] rounded-full blur-[60px]"
-        initial={{ opacity: 0 }}
-        animate={{
+        initial={reduced ? false : { opacity: 0 }}
+        animate={reduced ? { opacity: 0.2 } : {
           opacity: [0.15, 0.25, 0.15],
           scale: [0.95, 1.05, 0.95]
         }}
         transition={{
           duration: 6,
-          repeat: Infinity,
+          repeat: reduced ? 0 : Infinity,
           ease: "easeInOut"
         }}
       />
@@ -53,7 +54,7 @@ const GlowingQ = ({ className, intro = false }) => {
           strokeLinecap="round"
           strokeOpacity="0.9"
           fill="transparent"
-          initial={{ pathLength: 0, opacity: 0 }}
+          initial={reduced ? false : { pathLength: 0, opacity: 0 }}
           animate={{ pathLength: 1, opacity: 1 }}
           transition={{ duration: intro ? 0.75 : 2.4, ease: "easeInOut" }}
           shapeRendering="geometricPrecision"
@@ -65,7 +66,7 @@ const GlowingQ = ({ className, intro = false }) => {
           stroke="url(#glass-shine)"
           strokeWidth="3"
           strokeLinecap="round"
-          initial={{ opacity: 0 }}
+          initial={reduced ? false : { opacity: 0 }}
           animate={{ opacity: 0.6 }}
           transition={{ delay: intro ? 0.45 : 1, duration: 1 }}
           vectorEffect="non-scaling-stroke"
@@ -79,7 +80,7 @@ const GlowingQ = ({ className, intro = false }) => {
           strokeOpacity="0.15"
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
-          initial={{ opacity: 0 }}
+          initial={reduced ? false : { opacity: 0 }}
           animate={{ opacity: 0.3 }}
           transition={{ delay: intro ? 0.55 : 1.2, duration: 1.5 }}
         />
@@ -95,9 +96,9 @@ const GlowingQ = ({ className, intro = false }) => {
           stroke="var(--filament)"
           strokeWidth="1.4"
           strokeLinecap="round"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: [0.6, 0.9, 0.6] }}
-          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+          initial={reduced ? false : { opacity: 0 }}
+          animate={{ opacity: reduced ? 0.8 : [0.6, 0.9, 0.6] }}
+          transition={{ duration: 1.8, repeat: reduced ? 0 : Infinity, ease: "easeInOut" }}
         />
         {/* Outer Glow Wire */}
         <Motion.path
@@ -106,9 +107,9 @@ const GlowingQ = ({ className, intro = false }) => {
           strokeWidth="3"
           strokeLinecap="round"
           style={{ filter: "blur(3px)" }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: [0.3, 0.6, 0.3] }}
-          transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+          initial={reduced ? false : { opacity: 0 }}
+          animate={{ opacity: reduced ? 0.45 : [0.3, 0.6, 0.3] }}
+          transition={{ duration: 2.8, repeat: reduced ? 0 : Infinity, ease: "easeInOut" }}
         />
       </svg>
     </div>

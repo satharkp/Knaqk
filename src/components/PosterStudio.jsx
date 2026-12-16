@@ -1,64 +1,53 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion as Motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
-import { Download, Shuffle } from 'lucide-react';
+import { Check, Download, MoveHorizontal, Shuffle } from 'lucide-react';
 
-const styles = ['Orbit', 'Fold', 'Pulse', 'Tide'];
+import { drawPattern, styles } from './posterPatterns';
+
+const fonts = {
+  Bold: '900 250px Arial, sans-serif',
+  Serif: 'italic bold 250px Georgia, serif',
+  Mono: 'bold 250px monospace',
+};
+
+function PatternTile({ name, selected, onSelect }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const ctx = ref.current.getContext('2d');
+    ctx.setTransform(.12, 0, 0, .12, 64, 64);
+    ctx.clearRect(-540, -540, 1080, 1080);
+    const line = selected ? '#202020' : '#ff9535';
+    drawPattern(ctx, name, .62, { line, accent: line });
+  }, [name, selected]);
+
+  return (
+    <button aria-pressed={selected} onClick={onSelect}>
+      <canvas ref={ref} width="128" height="128" aria-hidden="true"/>
+      {name}
+    </button>
+  );
+}
+
 const amber = '#ff9535';
 const ink = '#050505';
 const paper = '#f5f5f5';
 
-function drawPoster(canvas, title, style, amount) {
+const palettes = [
+  { name: 'Midnight', background: ink, line: amber, type: paper, accent: paper },
+  { name: 'Tangerine', background: amber, line: ink, type: ink, accent: paper },
+  { name: 'Cream', background: '#fff0df', line: amber, type: ink, accent: ink },
+];
+
+function drawPoster(canvas, title, style, amount, palette, font) {
   const ctx = canvas.getContext('2d');
-  const inverted = style === 1;
-  ctx.fillStyle = inverted ? amber : ink;
+  ctx.fillStyle = palette.background;
   ctx.fillRect(0, 0, 1080, 1350);
   ctx.save();
   ctx.translate(540, 558);
   const t = amount / 100;
-  ctx.strokeStyle = inverted ? ink : amber;
-  ctx.lineWidth = 3;
-  if (style === 0) {
-    for (let i = 0; i < 56; i++) {
-      ctx.rotate((0.35 + t * 1.8) * Math.PI / 56);
-      ctx.beginPath();
-      ctx.ellipse(88, 0, 367, 75 + 112 * t, 0, 0, 2 * Math.PI);
-      ctx.stroke();
-    }
-  } else if (inverted) {
-    for (let i = 0; i < 38; i++) {
-      ctx.rotate((t - 0.3) * 0.22);
-      ctx.scale(0.953, 0.953);
-      ctx.lineWidth = 13;
-      ctx.strokeRect(-325, -325, 650, 650);
-    }
-  } else if (style === 3) {
-    for (let ring = 1; ring <= 54; ring++) {
-      const r = 8.1 * ring;
-      ctx.beginPath();
-      for (let j = 0; j <= 240; j++) {
-        const theta = j * Math.PI / 120;
-        const wave = Math.sin(5 * theta + ring * 0.16 + 5 * t) + Math.cos(3 * theta - ring * 0.08);
-        const radius = r * (1 + wave * (0.035 + t * 0.08));
-        ctx.lineTo(radius * Math.cos(theta), radius * Math.sin(theta) * 0.86);
-      }
-      ctx.closePath();
-      ctx.strokeStyle = ring % 12 === 0 ? paper : amber;
-      ctx.lineWidth = 1.5 + 2.6 * (1 + Math.cos(ring * 0.4 + t * 5)) / 2;
-      ctx.stroke();
-    }
-  } else {
-    for (let i = -34; i <= 34; i++) {
-      ctx.beginPath();
-      for (let x = -480; x <= 480; x += 4) {
-        const y = i * 7 + Math.cos(x * 0.012 + i * 0.14) * (90 + 240 * t) * Math.exp(-x*x/80000);
-        ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = i % 6 ? amber : paper;
-      ctx.stroke();
-    }
-  }
+  drawPattern(ctx, styles[style], t, palette);
   ctx.restore();
-  ctx.fillStyle = inverted ? ink : paper;
+  ctx.fillStyle = palette.type;
   ctx.textAlign = 'left';
   ctx.font = 'bold 25px monospace';
   ctx.fillText('KNAQK   /   LIGHT STUDIES', 54, 71);
@@ -66,12 +55,13 @@ function drawPoster(canvas, title, style, amount) {
   ctx.fillText('0' + (style + 1) + '   ' + styles[style].toUpperCase(), 1026, 71);
   ctx.textAlign = 'center';
   const word = title.trim().toUpperCase() || 'KNAQK';
-  ctx.font = '900 250px Arial, sans-serif';
-  const width = ctx.measureText(word).width;
+  ctx.font = fonts[font];
+  const metrics = ctx.measureText(word);
+  const width = metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight;
   ctx.save();
   ctx.translate(540, 1230);
   ctx.scale(Math.min(1.3, 980 / Math.max(1, width)), 1);
-  ctx.fillText(word, 0, 0);
+  ctx.fillText(word, (metrics.actualBoundingBoxLeft - metrics.actualBoundingBoxRight) / 2, 0);
   ctx.restore();
   ctx.fillRect(54, 1272, 972, 3);
   ctx.textAlign = 'left';
@@ -91,12 +81,31 @@ export default function PosterStudio() {
   const preview = useRef(null);
   const [image, setImage] = useState('');
   const [title, setTitle] = useState('KNAQK');
+  const [font, setFont] = useState('Bold');
   const [style, setStyle] = useState(0);
   const [amount, setAmount] = useState(62);
 
+  const [colours, setColours] = useState(palettes[0]);
+  const drag = useRef(null);
+
   useEffect(() => {
-    drawPoster(canvas.current, title, style, amount);
-  }, [title, style, amount]);
+    drawPoster(canvas.current, title, style, amount, colours, font);
+  }, [title, style, amount, colours, font]);
+
+  function startDrag(event) {
+    if (!event.isPrimary || event.button !== 0) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    drag.current = { x: event.clientX, y: event.clientY, amount, width: event.currentTarget.clientWidth };
+  }
+
+  function shapePoster(event) {
+    const start = drag.current;
+    if (!start || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
+    const dx = event.clientX - start.x;
+    if (Math.abs(dx) < Math.abs(event.clientY - start.y)) return;
+    const next = Math.round(start.amount + dx / start.width * 100);
+    setAmount(Math.min(100, Math.max(0, next)));
+  }
 
   useEffect(() => {
     if (image) return () => URL.revokeObjectURL(image);
@@ -116,16 +125,40 @@ export default function PosterStudio() {
         <div className="studio-copy">
           <p className="eyebrow">02 / Poster studio</p>
           <h2>Make it<br/><em>yours.</em></h2>
-          <p>Put your name in lights. Pick a shape and move the slider to make your own print.</p>
+          <p>Pick a pattern, set your type and drag across the poster to change its shape.</p>
         </div>
         <Motion.div className="studio-art" style={reduced ? undefined : { y: rise, rotate: tilt }}>
-          <canvas ref={canvas} width="1080" height="1350" aria-label={styles[style] + ' poster for ' + (title.trim() || 'KNAQK')} role="img" />
+          <canvas
+            ref={canvas} width="1080" height="1350" role="img"
+            aria-label={styles[style] + ' poster in ' + colours.name + ' for ' + (title.trim() || 'KNAQK')}
+            onPointerDown={startDrag} onPointerMove={shapePoster}
+            onLostPointerCapture={() => { drag.current = null; }}
+          />
+          <span className="drag-hint" aria-hidden="true"><MoveHorizontal size={18}/> Drag</span>
         </Motion.div>
         <div className="studio-controls">
-          <label htmlFor="poster-title">Your text</label>
+          <div className="poster-type">
+            <label htmlFor="poster-title">Your text</label>
+            <div role="group" aria-label="Lettering">
+              {Object.keys(fonts).map(name => (
+                <button key={name} aria-pressed={font === name} onClick={() => setFont(name)}>{name}</button>
+              ))}
+            </div>
+          </div>
           <input id="poster-title" value={title} placeholder="KNAQK" maxLength={16} onChange={e => setTitle(e.target.value)} />
           <div className="styles" role="group" aria-label="Poster shape">
-            {styles.map((name, i) => <button key={name} aria-pressed={style === i} onClick={() => setStyle(i)}>{name}</button>)}
+            {styles.map((name, i) => <PatternTile key={name} name={name} selected={style === i} onSelect={() => setStyle(i)}/>)}
+          </div>
+          <div className="paper-options" role="group" aria-label="Poster colour">
+            <span>Paper · {colours.name}</span>
+            {palettes.map(option => (
+              <button type="button" key={option.name} aria-label={option.name}
+                aria-pressed={colours === option} title={option.name}
+                style={{ '--paper': option.background, '--type': option.type }}
+                onClick={() => setColours(option)}>
+                {colours === option && <Check size={16} aria-hidden="true"/>}
+              </button>
+            ))}
           </div>
           <label htmlFor="poster-form">Form <span>{amount}</span></label>
           <input type="range" id="poster-form" min="0" max="100" value={amount} onChange={e => setAmount(Number(e.target.value))} />

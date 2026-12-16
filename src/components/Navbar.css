@@ -1,0 +1,52 @@
+.site-nav:has(#site-menu:not([hidden])) { background-color: var(--color-bg-primary) }
+.site-nav .studio-nav[aria-current] span { display:none }
+.menu-shade, .menu-sheet {
+  position: absolute;
+  inset: 100% 0 auto;
+}
+.menu-shade { height: 100dvh; background: #05050580 }
+.menu-sheet {
+  max-height: calc(100dvh - 5.75rem);
+  padding: 0 6% max(1rem, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-bg-primary);
+  border-block-end: 3px solid var(--color-brand-orange);
+}
+.menu-sheet a {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: clamp(52px, 8svh, 74px);
+  font: 700 clamp(1.3rem, 5.8vw, 1.8rem)/1.2 var(--font-brand);
+  letter-spacing: -.03em;
+  border-top: 1px solid var(--color-border-primary);
+  outline-offset: -2px;
+}
+.menu-sheet small {
+  font: 600 .75rem monospace;
+  letter-spacing: .05em;
+  color: var(--color-text-secondary);
+}
+.menu-sheet svg { margin-left: auto; flex: none }
+#site-menu a[aria-current] { text-decoration: none }
+.menu-sheet a:is([aria-current], :focus-visible, :active) svg {
+  background: var(--color-brand-orange);
+  color: #232323;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px var(--color-brand-orange);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .menu-sheet { animation: unfold-menu .23s ease-out }
+  @keyframes unfold-menu { from { opacity: 0; transform: translateY(-10px) } }
+}
+
+/* Leave space for the bulb beside the swinging ring on small phones. */
+@media (width <= 25rem) {
+  .pull-cord button { left: -23px; width: 46px }
+  .cord-section { --bend: 2.5deg }
+  .cord-section .cord-section { --bend: 1.5deg }
+}
+@media (width < 22rem) {
+  .nav-brand { width: 92px }
+}

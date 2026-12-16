@@ -8,7 +8,7 @@ import { useInView, useMotionValue, useSpring, useReducedMotion, useScroll, useT
 const introduction = 'We’re a creative studio in Kerala building brand identities, websites and campaigns.';
 
 const ideas = [
-  { service: 'Web Development', path: '/web-development', text: 'What if shoppers could design their own sneakers and see each colour change in 3D?' },
+  { service: 'Web Development', label: 'Websites', path: '/web-development', text: 'What if shoppers could design their own sneakers and see each colour change in 3D?' },
   { service: 'Branding', path: '/branding', text: 'What if every bag of coffee had a label illustrated by someone from the town where it grew?' },
   { service: 'Marketing', path: '/marketing', text: 'What if your customers picked the next flavour and came back to see their vote on the menu?' },
   { service: 'Advertising', path: '/advertising', text: 'What if a rainy day turned your digital billboard into a live ad for hot chocolate?' },
@@ -141,20 +141,20 @@ const Hero = () => {
             </Motion.div>
           </div>
           <div className="hero-links">
-          <Link
-            to={idea?.path ?? '/#services'}
-            className="inline-flex items-center justify-center gap-2 mt-5 px-6 py-4 bg-[var(--color-brand-orange)] text-black font-bold rounded-full hover:bg-[#ffaf67] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 transition-colors"
-          >
-            {idea ? `Explore ${idea.service}` : 'Explore Services'}
-            <ArrowUpRight size={18} />
-          </Link>
-          <Link to="/#work" className="make-poster">Make a poster <ArrowUpRight size={18} /></Link>
+            <Link
+              to={idea?.path ?? '/#services'}
+              className="inline-flex items-center justify-center gap-2 mt-5 px-6 py-4 bg-[var(--color-brand-orange)] text-black font-bold rounded-full hover:bg-[#ffaf67] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 transition-colors"
+            >
+              {idea ? `Explore ${idea.label ?? idea.service}` : 'Explore Services'}
+              <ArrowUpRight size={18} />
+            </Link>
+            <Link to="/#work" className="make-poster">Make a poster <ArrowUpRight size={18} /></Link>
           </div>
-          <div className="h-11">
+          <div className="grid h-11 place-items-center">
             {idea && (
               <button
                 type="button"
-                className="inline-flex items-center gap-1.5 h-full px-3 text-sm cursor-pointer text-[var(--color-text-secondary)] hover:underline"
+                className="inline-flex items-center gap-1.5 h-11 px-3 text-sm cursor-pointer text-[var(--color-text-secondary)] hover:underline"
                 onClick={() => {
                   setIdeaIndex(-1);
                   bulbRef.current?.focus({ preventScroll: true });
