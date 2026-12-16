@@ -5,9 +5,13 @@ import 'lenis/dist/lenis.css';
 
 const options = {
   lerp: 0.085,
-  syncTouch: false,
+  // Follow the finger directly, then ease out after release.
+  syncTouch: true,
+  syncTouchLerp: 0.07,
+  touchInertiaExponent: 1.75,
+  virtualScroll: ({ event }) => !event.touches || event.touches.length < 2,
   respectReducedMotion: true,
-  prevent: node => node.matches?.('textarea, select, dialog'),
+  prevent: node => node.matches?.('input, textarea, select, dialog, .pull-cord'),
 };
 
 function ScrollControls() {

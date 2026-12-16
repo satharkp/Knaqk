@@ -59,7 +59,7 @@ const Hero = () => {
       ref={targetRef}
       onPointerMove={followPointer}
       onPointerLeave={() => glow.set(0)}
-      className="relative w-full min-h-[100dvh] pt-20 pb-6 flex flex-col items-center justify-center overflow-hidden bg-[var(--color-bg-primary)] transition-colors duration-500"
+      className="relative w-full min-h-[100svh] pt-20 pb-6 flex flex-col items-center justify-center overflow-hidden bg-[var(--color-bg-primary)] transition-colors duration-500"
     >
       <Motion.div
         aria-hidden="true"

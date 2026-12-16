@@ -31,7 +31,7 @@
 .offerings button, .studio button { cursor: pointer; }
 .offerings button { display:flex; align-items:center; width:100%; text-align:left; padding: 26px 0; font: 600 clamp(1.23rem,2.65vw,2.65rem)/1.12 var(--font-brand); letter-spacing:-.04em; transition:color .25s; }
 .offerings button small { font: 14px monospace; color: var(--muted); width: 3rem; }
-.offerings button svg { margin-left:auto; transition:transform .3s }
+.offerings button svg { margin-left:auto; margin-right:5px; flex:none; transition:transform .3s }
 .offerings button[aria-expanded=true] svg { transform:rotate(45deg) }
 .offerings button[aria-expanded=true], .offerings button:hover { color: var(--color-accent-ink) }
 .offerings article div { padding: 0 5% 32px 3rem; animation: reveal-panel .35s ease-out }
