@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, LayoutGrid, Maximize2, Monitor, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, LayoutGrid, Maximize2, Monitor, Rotate3D, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { projects } from '../projects';
 import './Portfolio.css';
@@ -7,12 +7,41 @@ import './Portfolio.css';
 const services = [...new Set(projects.map(project => project.service))];
 const number = value => String(value).padStart(2, '0');
 
-function Laptop({ project, open, step }) {
+function Artwork({ variant }) {
+  return (
+    <span className="work-art" data-view={variant.view ?? 'logo'}>
+      <img key={variant.name} src={variant.image} alt={variant.alt} draggable="false"/>
+    </span>
+  );
+}
+
+function VisitingCard({ faces, active }) {
+  return (
+    <>
+      <span className="card-pose">
+        <span className="card-shadow"/>
+        <span className="card-stock">
+          {faces.map(face => (
+            <span className="card-face" key={face.name} aria-hidden={face !== active}>
+              <img src={face.image} alt={face.alt} draggable="false"/>
+            </span>
+          ))}
+          <span className="card-edge"/>
+        </span>
+      </span>
+      <span className="card-hint"><Rotate3D size={16}/> Flip card</span>
+    </>
+  );
+}
+
+function ProjectPreview({ project, open, step, variant, flip }) {
+  const card = variant?.view === 'card';
+  const back = card && variant === project.variants[1];
   const touch = useRef(null);
   const swiped = useRef(false);
 
   function tilt(event) {
-    if (event.pointerType !== 'mouse') return;
+    if ((variant && !card) || event.pointerType !== 'mouse') return;
     const el = event.currentTarget;
     const rect = el.getBoundingClientRect();
     el.style.setProperty('--yaw', ((event.clientX - rect.left) / rect.width - .5) * 16 + 'deg');
@@ -32,10 +61,14 @@ function Laptop({ project, open, step }) {
   }
 
   return (
-    <button className="work-stage" aria-label={'Enlarge ' + project.name + ' project'} aria-haspopup="dialog"
+    <button className={card ? 'work-stage card-scene' : 'work-stage'}
+      data-back={card ? back : undefined}
+      aria-label={card ? `Flip ${project.name} card to ${back ? 'front' : 'back'}` : 'Enlarge ' + project.name + ' ' + project.service + ' project'}
+      aria-haspopup={card ? undefined : 'dialog'}
       onPointerMove={tilt} onPointerDown={() => { swiped.current = false; }}
       onTouchStart={event => { touch.current = event.touches.length === 1 ? event.touches[0] : null; }}
-      onTouchEnd={swipe} onClick={event => { if (!event.detail || !swiped.current) open(); }}>
+      onTouchEnd={swipe} onClick={event => { if (!event.detail || !swiped.current) (card ? flip : open)(); }}>
+      {card ? <VisitingCard faces={project.variants} active={variant}/> : variant ? <Artwork variant={variant}/> : <>
       <svg className="work-orbits" viewBox="0 0 700 470" aria-hidden="true">
         <g transform="rotate(-23 350 235)">
           {Array.from({ length: 13 }, (_, i) => (
@@ -48,7 +81,8 @@ function Laptop({ project, open, step }) {
         <span className="work-lid"><img key={project.id} src={project.image} alt="" draggable="false"/></span>
         <span className="work-base"/>
       </span>
-      <Maximize2 className="work-expand" size={18} aria-hidden="true"/>
+      </>}
+      {!card && <Maximize2 className="work-expand" size={18} aria-hidden="true"/>}
     </button>
   );
 }
@@ -56,16 +90,29 @@ function Laptop({ project, open, step }) {
 function Project({ project, step, index, count }) {
   const dialog = useRef(null);
   const open = () => dialog.current.showModal();
-  const { id, name, image, screenshotAlt, service, summary, detail, features, url } = project;
+  const { id, name, image, screenshotAlt, service, summary, detail, features, url, variants } = project;
+  const [selection, setSelection] = useState({});
+  const variant = variants?.[selection.id === id ? selection.index : 0] ?? variants?.[0];
+  const flip = () => setSelection({ id, index: variant === variants[0] ? 1 : 0 });
+  const options = variants && (
+    <div className="work-variants" role="group" aria-label={service + ' preview'}>
+      {variants.map((option, i) => (
+        <button key={option.name} aria-pressed={option === variant} onClick={() => setSelection({ id, index: i })}>
+          {option.name}
+        </button>
+      ))}
+    </div>
+  );
   return (
     <article className="work-item">
-      <Laptop project={project} open={open} step={step}/>
+      <ProjectPreview variant={variant} project={project} open={open} step={step} flip={flip}/>
       <div className="work-info">
         <div key={id} className="work-description" aria-live="polite">
           <p className="work-meta">{service}</p>
           <h2>{name}</h2>
           <p>{summary}</p>
         </div>
+        {options}
         <button className="work-show" onClick={open} aria-haspopup="dialog">View project <ArrowUpRight size={19}/></button>
         {step && <div className="work-pager">
           <button aria-label="Previous project" onClick={() => step(-1)}><ArrowLeft size={20}/></button>
@@ -76,13 +123,14 @@ function Project({ project, step, index, count }) {
       <dialog className="work-detail" ref={dialog} aria-labelledby={id + '-title'}
         onClick={event => { if (event.target === dialog.current) dialog.current.close(); }}>
         <div>
-          <img src={image} alt={screenshotAlt} loading="lazy"/>
+          {variant?.view === 'card' ? <ProjectPreview project={project} variant={variant} flip={flip}/>
+            : variant ? <Artwork variant={variant}/> : <img src={image} alt={screenshotAlt} loading="lazy"/>}
           <div className="work-copy">
             <button className="work-close" aria-label="Close project" onClick={() => dialog.current.close()}><X /></button>
             <p className="eyebrow">{service}</p>
             <h2 id={id + '-title'}>{name}</h2>
             <p>{detail}</p>
-            <ul>{features.map(feature => <li key={feature}>{feature}</li>)}</ul>
+            {options ?? <ul>{features.map(feature => <li key={feature}>{feature}</li>)}</ul>}
             {url && <a className="inline-action" href={url} target="_blank" rel="noopener noreferrer">Visit website <ArrowUpRight size={18}/></a>}
           </div>
         </div>

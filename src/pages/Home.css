@@ -55,7 +55,7 @@
   align-items: center;
   justify-content: space-between;
 }
-.client-name svg { rotate: 8deg; stroke: var(--print-edge) }
+.client-name svg { flex:none; rotate: 8deg; stroke: var(--print-edge) }
 .client-name h3 {
   font: 700 clamp(1.9rem, 3vw, 3rem)/1.05 var(--font-brand);
   letter-spacing: -.05em;
@@ -240,4 +240,14 @@
     font-size: 0;
     gap: 0;
   }
+}
+
+@media (width >= 66rem) {
+  .client-quotes { grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(1.25rem,2vw,2rem) }
+  .client-quotes figure { padding:clamp(1.35rem,2vw,2rem) }
+  .client-name h3 { font-size:clamp(1.65rem,2.2vw,2.1rem); text-wrap:balance }
+  .client-quotes blockquote { font-size:clamp(1rem,1.2vw,1.125rem) }
+}
+@media (48rem <= width < 66rem) {
+  .client-quotes figure:last-child:nth-child(odd) { grid-column:1/-1 }
 }

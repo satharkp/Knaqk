@@ -13,6 +13,12 @@ const clients = [
     role: 'Manager',
     quote: 'We wanted visitors to understand what we do and find a way to reach us without digging through menus. KNAQK built a website that does both. I especially like how easy it is to use on a phone.',
   },
+  {
+    company: 'Evolve Clothing Store',
+    name: 'Ashik',
+    role: 'Owner',
+    quote: 'We wanted something that felt like Evolve. The team at KNAQK understood our style and brought it to life. It’s something we’re proud to share with our customers.',
+  },
 ];
 
 export default function Testimonials() {
