@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion as Motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
+import { motion as Motion, useInView, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import { Check, Download, MoveHorizontal, Shuffle } from 'lucide-react';
 
 import { drawPattern, styles } from './posterPatterns';
@@ -10,15 +10,16 @@ const fonts = {
   Mono: 'bold 250px monospace',
 };
 
-function PatternTile({ name, selected, onSelect }) {
+function PatternTile({ name, selected, onSelect, ready }) {
   const ref = useRef(null);
   useEffect(() => {
+    if (!ready) return;
     const ctx = ref.current.getContext('2d');
     ctx.setTransform(.12, 0, 0, .12, 64, 64);
     ctx.clearRect(-540, -540, 1080, 1080);
     const line = selected ? '#202020' : '#ff9535';
     drawPattern(ctx, name, .62, { line, accent: line });
-  }, [name, selected]);
+  }, [name, selected, ready]);
 
   return (
     <button aria-pressed={selected} onClick={onSelect}>
@@ -73,6 +74,7 @@ function drawPoster(canvas, title, style, amount, palette, font) {
 
 export default function PosterStudio() {
   const section = useRef(null);
+  const ready = useInView(section, { margin: '400px 0px', once: true });
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: section, offset: ['start end', 'end start'] });
   const rise = useTransform(scrollYProgress, [0, 1], [24, -24]);
@@ -89,8 +91,10 @@ export default function PosterStudio() {
   const drag = useRef(null);
 
   useEffect(() => {
-    drawPoster(canvas.current, title, style, amount, colours, font);
-  }, [title, style, amount, colours, font]);
+    if (!ready) return;
+    const frame = requestAnimationFrame(() => drawPoster(canvas.current, title, style, amount, colours, font));
+    return () => cancelAnimationFrame(frame);
+  }, [ready, title, style, amount, colours, font]);
 
   function startDrag(event) {
     if (!event.isPrimary || event.button !== 0) return;
@@ -112,6 +116,7 @@ export default function PosterStudio() {
   }, [image]);
 
   function savePoster() {
+    drawPoster(canvas.current, title, style, amount, colours, font);
     canvas.current.toBlob(blob => {
       if (!blob || !preview.current) return;
       setImage(URL.createObjectURL(blob));
@@ -147,7 +152,7 @@ export default function PosterStudio() {
           </div>
           <input id="poster-title" value={title} placeholder="KNAQK" maxLength={16} onChange={e => setTitle(e.target.value)} />
           <div className="styles" role="group" aria-label="Poster shape">
-            {styles.map((name, i) => <PatternTile key={name} name={name} selected={style === i} onSelect={() => setStyle(i)}/>)}
+            {styles.map((name, i) => <PatternTile ready={ready} key={name} name={name} selected={style === i} onSelect={() => setStyle(i)}/>)}
           </div>
           <div className="paper-options" role="group" aria-label="Poster colour">
             <span>Paper · {colours.name}</span>

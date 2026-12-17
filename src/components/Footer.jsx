@@ -11,7 +11,7 @@ const Footer = () => {
   }
 
   return (
-    <footer className="bg-[var(--color-bg-primary)] py-12 border-t border-[var(--color-border-primary)] text-[var(--color-text-primary)] transition-colors duration-500">
+    <footer className="bg-[var(--color-bg-primary)] py-12 border-t border-[var(--color-border-primary)] text-[var(--color-text-primary)]">
       <div className="container mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
         {/* Brand Column */}
         <div className="sm:col-span-2 md:col-span-1">

@@ -4,6 +4,7 @@ import { ArrowUpRight, Menu, X, Moon, Sun } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import BrandLogo from './BrandLogo';
 import LightSwitch from './LightSwitch';
+import useTheme from '../useTheme';
 import './Navbar.css';
 
 const links = [
@@ -54,7 +55,8 @@ function useSection(pathname) {
   return { scrolled, current: pathname === '/' ? section : route };
 }
 
-export default function Navbar({ theme, toggleTheme }) {
+export default function Navbar() {
+  const { theme, toggleTheme } = useTheme();
   const { pathname, key } = useLocation();
   const { scrolled, current } = useSection(pathname);
   const [menuKey, setMenuKey] = useState(null);

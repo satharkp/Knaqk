@@ -1,12 +1,12 @@
 import { motion as Motion, useReducedMotion } from 'framer-motion';
 
-const GlowingQ = ({ className, intro = false }) => {
-  const reduced = useReducedMotion();
+const GlowingQ = ({ className, intro = false, active = true }) => {
+  const reduced = useReducedMotion() || !active;
   return (
     <div className={`relative flex items-center justify-center ${className}`}>
       {/* The Glow Effect Background */}
       <Motion.div
-        className="absolute inset-0 bg-[var(--color-brand-orange)] rounded-full blur-[60px]"
+        className="absolute -inset-[65%] rounded-full bg-[radial-gradient(closest-side,#ff9535,transparent)]"
         initial={reduced ? false : { opacity: 0 }}
         animate={reduced ? { opacity: 0.2 } : {
           opacity: [0.15, 0.25, 0.15],

@@ -22,7 +22,7 @@ function SparkBurst() {
 }
 
 // Keep the original bulb mounted so only the sparks replay on each press.
-const OpeningSequence = ({ play, onSpark, ideaIndex, bulbRef }) => {
+const OpeningSequence = ({ active, play, onSpark, ideaIndex, bulbRef }) => {
   const reduced = useReducedMotion();
   return (
     <Motion.div
@@ -53,7 +53,7 @@ const OpeningSequence = ({ play, onSpark, ideaIndex, bulbRef }) => {
         className="group relative flex justify-center rounded-full cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-amber-500"
       >
         <span aria-hidden="true" className="pointer-events-none">
-          <GlowingQ className="size-[var(--bulb-size)]" intro={play} />
+          <GlowingQ active={active} className="size-[var(--bulb-size)]" intro={play} />
         </span>
         {!reduced && ideaIndex >= 0 && <SparkBurst key={ideaIndex} />}
         <Motion.span

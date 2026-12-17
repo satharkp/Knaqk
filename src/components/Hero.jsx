@@ -59,7 +59,7 @@ const Hero = () => {
       ref={targetRef}
       onPointerMove={followPointer}
       onPointerLeave={() => glow.set(0)}
-      className="relative w-full min-h-[100svh] pt-20 pb-6 flex flex-col items-center justify-center overflow-hidden bg-[var(--color-bg-primary)] transition-colors duration-500"
+      className="relative w-full min-h-[100svh] pt-20 pb-6 flex flex-col items-center justify-center overflow-hidden bg-[var(--color-bg-primary)]"
     >
       <Motion.div
         aria-hidden="true"
@@ -86,6 +86,7 @@ const Hero = () => {
         className="hero-content z-10 w-full flex flex-col items-center text-center px-4 max-w-5xl relative [--bulb-size:6rem] xs:[--bulb-size:8rem] md:[--bulb-size:clamp(8rem,20dvh,12rem)] pt-[var(--bulb-size)]"
       >
         <OpeningSequence
+          active={inView}
           bulbRef={bulbRef}
           play={playIntro}
           ideaIndex={ideaIndex}

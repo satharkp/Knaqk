@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 const root = document.documentElement;
+// Avoid full-viewport snapshots and circular clip animations on touch devices.
+const simpleSwitch = window.matchMedia('(pointer: coarse), (max-width: 820px), (prefers-reduced-motion: reduce)');
 const system = window.matchMedia('(prefers-color-scheme: light)');
 
 function applyTheme(theme) {
@@ -39,7 +41,7 @@ export default function useTheme() {
       setTheme(next);
       try { localStorage.setItem('theme', next); } catch { /* Session-only in restricted browsers. */ }
     };
-    if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!document.startViewTransition || simpleSwitch.matches) {
       update();
       return;
     }

@@ -2,12 +2,11 @@ import { lazy, Suspense, useEffect, useRef } from 'react';
 import { useLenis } from 'lenis/react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion as Motion } from 'framer-motion';
-import useTheme from './useTheme';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ScrollProgress from './components/ScrollProgress';
 import Home from './pages/Home';
-import NotFound from './pages/NotFound';
+const NotFound = lazy(() => import('./pages/NotFound'));
 
 const Portfolio = lazy(() => import('./components/Portfolio'));
 const About = lazy(() => import('./pages/About'));
@@ -18,13 +17,12 @@ const Advertising = lazy(() => import('./pages/Advertising'));
 
 const App = () => {
   const location = useLocation();
-  const { theme, toggleTheme } = useTheme();
 
   return (
     <div className="relative bg-[var(--color-bg-primary)] min-h-screen text-[var(--color-text-primary)] font-inter selection:bg-[var(--color-brand-orange)] selection:text-black">
       <ScrollProgress />
 
-      <Navbar theme={theme} toggleTheme={toggleTheme} />
+      <Navbar />
 
       <main>
         <AnimatePresence mode="wait">
